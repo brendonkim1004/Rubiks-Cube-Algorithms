@@ -50,9 +50,10 @@
   }
 
   // -> { parts: [{type:'plain'|'named'|'insert'|'open'|'close', text, key, name}], legend: [{key,name}], custom }
-  function split(text) {
+  // asTyped: keep the brackets exactly as written (even if there are none) instead of adding them
+  function split(text, asTyped) {
     var raw = norm(text).match(/[()]|[UDLRFBMESxyzudlrfb]w?2?'?/g) || [];
-    var custom = raw.indexOf('(') !== -1;
+    var custom = !!asTyped || raw.indexOf('(') !== -1;
     var moves = raw.filter(function (t) { return t !== '(' && t !== ')'; });
     var keys = moves.map(moveKey), n = keys.length;
     // where the user typed their own brackets, a trigger may not straddle one

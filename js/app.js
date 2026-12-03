@@ -149,8 +149,8 @@
   }
 
   // algorithm with bracketed chunks; named triggers are coloured and listed underneath
-  function algHtml(alg) {
-    var s = C.triggers.split(alg), out = '', open = false;
+  function algHtml(alg, asTyped) {
+    var s = C.triggers.split(alg, asTyped), out = '', open = false;
     function gap() { return out.replace(/<[^>]+>/g, '').slice(-1) === '(' ? '' : ' '; }
     function mv(p) {
       var cls = /^[xyz]/.test(p.text) ? 'mv rot' : 'mv';
@@ -196,12 +196,12 @@
       (pos !== -1 ? '<span class="pill ghost">' + (pos + 1) + ' of ' + vis.length + '</span>' : '') + '</div>';
     if (c.hint) h += '<div class="hint">' + esc(c.hint) + '</div>';
     if (ui.editing) {
-      h += '<form class="edit" id="editForm"><input id="editInput" type="text" spellcheck="false" autocomplete="off" value="' + esc(c.alg) + '">' +
+      h += '<form class="edit" id="editForm"><input id="editInput" type="text" spellcheck="false" autocomplete="off" value="' + esc(c.custom ? c.alg : C.triggers.toText(c.alg)) + '">' +
         '<button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="cancel">Cancel</button></form>' +
         '<div class="edit-msg' + (ui.editError ? ' err' : '') + '">' +
-        esc(ui.editError || 'Paste your algorithm. It is only saved if it solves this case.') + '</div>';
+        esc(ui.editError || 'Change the moves or move the brackets. Brackets are kept exactly as you type them; it is only saved if it solves this case.') + '</div>';
     } else {
-      h += algHtml(c.alg);
+      h += algHtml(c.alg, c.custom);
       h += '<div class="actions">' +
         '<button class="btn mk learning' + (m === 'learning' ? ' on' : '') + '" data-act="learning">&#9873; Learning <kbd>L</kbd></button>' +
         '<button class="btn mk learned' + (m === 'learned' ? ' on' : '') + '" data-act="learned">&#10003; Learned <kbd>K</kbd></button>' +
@@ -402,7 +402,7 @@
     var c = selected(), text = $('editInput').value.trim().replace(/\s+/g, ' ');
     var res = C.features.checkAlg(c.set, c, text);
     if (!res.ok) { ui.editError = res.error; renderPanel(); $('editInput').value = text; syncOffset(); return; }
-    if (text === c.defaultAlg) delete saved.algs[c.set][c.id];
+    if (text === C.triggers.toText(c.defaultAlg)) delete saved.algs[c.set][c.id];
     else saved.algs[c.set][c.id] = text;
     save(); rebuild(c.set);
     ui.editing = false; ui.editError = '';
