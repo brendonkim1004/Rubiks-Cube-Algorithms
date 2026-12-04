@@ -11,29 +11,32 @@
 <title>BKCube</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="bar" id="top">
-  <div class="brand">CFOP Helper</div>
+  <div class="brand">BKCube</div>
   <nav class="tabs" id="tabs" aria-label="Algorithm set"></nav>
   <button class="btn browse" id="browseBtn" aria-expanded="false" title="Show every case (Space)">
-    <span class="browse-icon" aria-hidden="true"></span><span class="browse-text">All cases</span> <kbd>Space</kbd>
+    <span class="browse-icon" aria-hidden="true"></span><span class="browse-text">All cases</span>
   </button>
   <span class="io">
-    <button class="btn small" id="syncBtn" title="Copy a code to move your marks and edited algorithms to another device">Sync code</button>
-    <button class="btn small" id="exportBtn" title="Save your marks and edited algorithms to a file">Export</button>
-    <button class="btn small" id="importBtn" title="Load a saved backup file">Import</button>
+    <button class="btn quiet" id="keysBtn" title="Keyboard shortcuts (?)">Shortcuts</button>
+    <button class="btn quiet" id="syncBtn" title="Copy a code to move your marks and edited algorithms to another device">Sync code</button>
+    <button class="btn quiet" id="exportBtn" title="Save your marks and edited algorithms to a file">Export</button>
+    <button class="btn quiet" id="importBtn" title="Load a saved backup file">Import</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <span class="io-msg" id="ioMsg"></span>
   </span>
 </header>
 <div class="strip" id="strip" aria-label="All cases"></div>
-<div class="warn" id="storeWarn" hidden>This browser is not saving changes. Use Export to keep your marks.</div>
+<div class="warn" id="storeWarn" hidden>This browser is not saving changes. Copy a sync code to keep your marks.</div>
 
 <main class="panel" id="panel" aria-live="polite"></main>
 
-<footer class="foot"><kbd>A</kbd> <kbd>D</kbd> or <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next &middot; <kbd>Z</kbd> <kbd>C</kbd> turn cube &middot; <kbd>Space</kbd> all cases &middot; <kbd>L</kbd> learning &middot; <kbd>K</kbd> learned &middot; <kbd>E</kbd> edit &middot; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch set</footer>
 
 <div class="browser" id="browser" hidden>
   <div class="sheet" role="dialog" aria-label="All cases">
@@ -49,7 +52,7 @@
           <button data-v="all">All</button><button data-v="learning">Learning</button><button data-v="todo">Not learned</button><button data-v="learned">Learned</button>
         </span>
       </label>
-      <button class="btn small close" data-close>Close <kbd>Esc</kbd></button>
+      <button class="btn quiet close" data-close title="Close (Esc)">Close</button>
     </div>
     <div class="sheet-body" id="grid"></div>
   </div>
@@ -59,19 +62,38 @@
   <div class="sheet sync-sheet" role="dialog" aria-label="Sync code">
     <div class="sheet-head">
       <strong>Sync code</strong>
-      <button class="btn small close" data-close>Close <kbd>Esc</kbd></button>
+      <button class="btn quiet close" data-close title="Close (Esc)">Close</button>
     </div>
     <div class="sync-body">
-      <h3>This device's code</h3>
+      <h3>Code for this device</h3>
       <p id="syncSummary"></p>
       <textarea id="syncOut" readonly rows="4" spellcheck="false"></textarea>
       <div class="sync-row"><button class="btn" id="syncCopy">Copy code</button><span class="sync-msg" id="syncCopyMsg"></span></div>
 
       <h3>Load a code from another device</h3>
-      <p>Paste it below. This replaces the marks and edited algorithms on this device.</p>
+      <p>Loading a code replaces the marks and edited algorithms on this device.</p>
       <textarea id="syncIn" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="BK1-..."></textarea>
       <div class="sync-row"><button class="btn" id="syncLoad">Load code</button><span class="sync-msg" id="syncLoadMsg"></span></div>
     </div>
+  </div>
+</div>
+
+<div class="browser" id="keys" hidden>
+  <div class="sheet keys-sheet" role="dialog" aria-label="Keyboard shortcuts">
+    <div class="sheet-head">
+      <strong>Keyboard shortcuts</strong>
+      <button class="btn quiet close" data-close title="Close (Esc)">Close</button>
+    </div>
+    <dl class="keys">
+      <dt>A, D or the arrow keys</dt><dd>Previous and next case</dd>
+      <dt>Z, C</dt><dd>Turn the cube left and right</dd>
+      <dt>Space</dt><dd>Open or close the list of all cases</dd>
+      <dt>L</dt><dd>Mark the case as learning</dd>
+      <dt>K</dt><dd>Mark the case as learned</dd>
+      <dt>E</dt><dd>Edit the algorithm</dd>
+      <dt>1, 2, 3</dt><dd>Switch to PLL, OLL or F2L</dd>
+      <dt>?</dt><dd>Show this list</dd>
+    </dl>
   </div>
 </div>
 

@@ -66,7 +66,7 @@
   C.data.oll = {
     id: 'oll', title: 'OLL',
     cases: list.map(function (c) {
-      return { id: c[0], name: 'OLL ' + c[0] + (nick[c[0]] ? ' · ' + nick[c[0]] : ''), alg: c[1] };
+      return { id: c[0], name: 'OLL ' + c[0] + (nick[c[0]] ? ', ' + nick[c[0]] : ''), alg: c[1] };
     })
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = C;

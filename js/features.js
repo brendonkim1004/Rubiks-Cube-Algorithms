@@ -56,7 +56,7 @@
     if (headlights) bits.push(headlights + (headlights === 1 ? ' set of headlights' : ' sets of headlights'));
     if (blocks) bits.push(blocks + (blocks === 1 ? ' block' : ' blocks'));
     if (!bits.length) bits.push('no headlights, no blocks');
-    return { ok: true, sig: best, group: group, hint: bits.join(' · ') };
+    return { ok: true, sig: best, group: group, hint: bits.join(', ') };
   }
 
   /* ---------- OLL ---------- */
@@ -99,7 +99,8 @@
     var corners = [up(-1, -1), up(1, -1), up(1, 1), up(-1, 1)].filter(Boolean).length;
     return {
       ok: true, sig: best, edges: edges, corners: corners,
-      hint: 'yellow edges: ' + edges + ' · yellow corners: ' + corners
+      hint: (edges === 'cross' ? 'All four edges yellow' : edges === 'dot' ? 'No edges yellow' : 'Yellow edges make ' + (edges === 'L' ? 'an L' : 'a line')) +
+        ', ' + (corners === 0 ? 'no' : corners) + (corners === 1 ? ' yellow corner' : ' yellow corners')
     };
   }
 
@@ -150,26 +151,26 @@
     oll: [
       ['cross', 'Cross', 'All four edges yellow'],
       ['dot', 'Dot', 'No edges yellow'],
-      ['i', 'Line · I shapes', 'Line, no yellow corners'],
-      ['knight', 'Line · Knight move', 'Line plus one yellow corner'],
-      ['t', 'Line · T shapes', 'Line plus two corners on one side'],
-      ['c', 'Line · C shapes', ''],
-      ['biglightning', 'Line · Big lightning', ''],
-      ['smalll', 'L · Small L shapes', 'L of edges, no yellow corners'],
-      ['square', 'L · Square', 'L plus the corner inside it'],
-      ['smalllightning', 'L · Small lightning', ''],
-      ['fish', 'L · Fish', ''],
-      ['p', 'L · P shapes', ''],
-      ['w', 'L · W shapes', ''],
-      ['awkward', 'L · Awkward', ''],
+      ['i', 'Line: I shapes', 'Line, no yellow corners'],
+      ['knight', 'Line: Knight move', 'Line plus one yellow corner'],
+      ['t', 'Line: T shapes', 'Line plus two corners on one side'],
+      ['c', 'Line: C shapes', ''],
+      ['biglightning', 'Line: Big lightning', ''],
+      ['smalll', 'L: Small L shapes', 'L of edges, no yellow corners'],
+      ['square', 'L: Square', 'L plus the corner inside it'],
+      ['smalllightning', 'L: Small lightning', ''],
+      ['fish', 'L: Fish', ''],
+      ['p', 'L: P shapes', ''],
+      ['w', 'L: W shapes', ''],
+      ['awkward', 'L: Awkward', ''],
       ['corners', 'All corners yellow', 'Only two edges need flipping']
     ],
     f2l: [
       ['basic', 'Basic inserts', 'Three or four moves'],
-      ['whiteside', 'Both on top · white facing sideways', ''],
-      ['whiteup', 'Both on top · white facing up', ''],
-      ['cornerslot', 'Edge on top · corner in the slot', ''],
-      ['edgeslot', 'Corner on top · edge in the slot', ''],
+      ['whiteside', 'Both on top, white facing sideways', ''],
+      ['whiteup', 'Both on top, white facing up', ''],
+      ['cornerslot', 'Edge on top, corner in the slot', ''],
+      ['edgeslot', 'Corner on top, edge in the slot', ''],
       ['bothslot', 'Both in the slot', 'Corner twisted and/or edge flipped']
     ]
   };

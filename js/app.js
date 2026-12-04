@@ -103,10 +103,19 @@
 
   /* ---------- rendering ---------- */
 
+  function icon(paths) {
+    return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+  var ICON = {
+    left: icon('<path d="M15 5l-7 7 7 7"/>'),
+    right: icon('<path d="M9 5l7 7-7 7"/>'),
+    ccw: icon('<path d="M3 4v6h6"/><path d="M5.2 15a8 8 0 1 0 1.2-8.4L3 10"/>'),
+    cw: icon('<path d="M21 4v6h-6"/><path d="M18.8 15a8 8 0 1 1-1.2-8.4L21 10"/>')
+  };
+
   function badge(c) {
     var m = mark(c);
-    if (m === 'learned') return '<span class="badge learned" title="Learned">&#10003;</span>';
-    if (m === 'learning') return '<span class="badge learning" title="Learning">&#9873;</span>';
+    if (m) return '<span class="dot ' + m + '" title="' + (m === 'learned' ? 'Learned' : 'Learning') + '"></span>';
     return '';
   }
 
@@ -117,8 +126,8 @@
       var learning = all.filter(function (c) { return mark(c) === 'learning'; }).length;
       return '<button class="tab' + (s === ui.set ? ' on' : '') + '" data-set="' + s + '">' +
         '<span class="tab-name">' + C.data[s].title + '</span>' +
-        '<span class="tab-count">' + learned + '/' + all.length + '<span class="tab-word"> learned</span>' +
-        (learning ? '<span class="lrn" title="' + learning + ' learning">&#9873; ' + learning + '</span>' : '') + '</span></button>';
+        '<span class="tab-count">' + learned + ' of ' + all.length + '<span class="tab-word"> learned</span>' +
+        (learning ? '<span class="lrn" title="' + learning + ' learning">' + learning + '<span class="tab-word"> learning</span></span>' : '') + '</span></button>';
     }).join('');
   }
 
@@ -186,8 +195,8 @@
   function rotNoteHtml() {
     var k = quarter();
     if (!k) return '';
-    return 'Turned view &middot; do <b class="mv">' + ['', "y'", 'y2', 'y'][k] + '</b> first, then the algorithm' +
-      '<button class="btn small" data-act="rot0">Reset view</button>';
+    return '<span>Do <b class="mv">' + ['', "y'", 'y2', 'y'][k] + '</b> first, then the algorithm</span>' +
+      '<button class="btn quiet" data-act="rot0">Reset view</button>';
   }
   function rotate(delta) {
     ui.rot = delta === 0 ? Math.round(ui.rot / 4) * 4 : ui.rot + delta;
@@ -214,18 +223,18 @@
     function navBtn(kind, to, arrow, key) {
       return '<button class="nav ' + kind + '" data-act="' + kind + '"' + (to ? '' : ' disabled') +
         ' title="' + (to ? esc(to.name) : 'No other case') + ' (' + key + ')">' +
-        '<span class="nav-arrow" aria-hidden="true">' + arrow + '</span>' +
+        arrow +
         '<span class="nav-nm">' + (to ? esc(shortName(to)) : '') + '</span></button>';
     }
-    var h = navBtn('prev', prevC, '&#8249;', 'A or left arrow') + navBtn('next', nextC, '&#8250;', 'D or right arrow') +
+    var h = navBtn('prev', prevC, ICON.left, 'A or left arrow') + navBtn('next', nextC, ICON.right, 'D or right arrow') +
       '<div class="cube-row">' +
-      '<button class="rotbtn" data-act="rotl" title="Turn the cube to the left (Z)" aria-label="Turn cube left">&#8634;</button>' +
+      '<button class="rotbtn" data-act="rotl" title="Turn the cube to the left (Z)" aria-label="Turn cube left">' + ICON.ccw + '</button>' +
       '<div class="panel-cube"><div class="spin" style="transform:rotate(' + (c.set === 'f2l' ? 0 : ui.rot * 90) + 'deg)">' + cubeHtml(c) + '</div></div>' +
-      '<button class="rotbtn" data-act="rotr" title="Turn the cube to the right (C)" aria-label="Turn cube right">&#8635;</button>' +
+      '<button class="rotbtn" data-act="rotr" title="Turn the cube to the right (C)" aria-label="Turn cube right">' + ICON.cw + '</button>' +
       '</div><div class="panel-info">';
-    h += '<div class="panel-head"><h2>' + esc(c.name) + '</h2>' +
-      (groupTitle(c) ? '<span class="pill">' + esc(groupTitle(c)) + '</span>' : '') +
-      (pos !== -1 ? '<span class="pill ghost">' + (pos + 1) + ' of ' + vis.length + '</span>' : '') + '</div>';
+    h += '<div class="panel-head"><h2>' + esc(c.name) + '</h2><p class="sub">' +
+      (groupTitle(c) ? '<span>' + esc(groupTitle(c)) + '</span>' : '') +
+      (pos !== -1 ? '<span class="count">' + (pos + 1) + ' of ' + vis.length + '</span>' : '') + '</p></div>';
     if (c.hint) h += '<div class="hint">' + esc(c.hint) + '</div>';
     h += '<div class="rot-note" id="rotNote">' + rotNoteHtml() + '</div>';
     if (ui.editing) {
@@ -236,11 +245,12 @@
     } else {
       h += algHtml(c.alg, c.custom);
       h += '<div class="actions">' +
-        '<button class="btn mk learning' + (m === 'learning' ? ' on' : '') + '" data-act="learning">&#9873; Learning <kbd>L</kbd></button>' +
-        '<button class="btn mk learned' + (m === 'learned' ? ' on' : '') + '" data-act="learned">&#10003; Learned <kbd>K</kbd></button>' +
-        '<span class="spacer"></span>' +
-        (c.custom ? '<span class="pill ghost own">your algorithm</span><button class="btn" data-act="reset">Reset</button>' : '') +
-        '<button class="btn" data-act="edit">Edit<span class="wide-only"> algorithm</span></button></div>';
+        '<span class="status" role="group" aria-label="Progress on this case">' +
+        '<button class="new' + (m ? '' : ' on') + '" data-act="new" aria-pressed="' + !m + '">New</button>' +
+        '<button class="learning' + (m === 'learning' ? ' on' : '') + '" data-act="learning" aria-pressed="' + (m === 'learning') + '" title="Learning (L)">Learning</button>' +
+        '<button class="learned' + (m === 'learned' ? ' on' : '') + '" data-act="learned" aria-pressed="' + (m === 'learned') + '" title="Learned (K)">Learned</button></span>' +
+        (c.custom ? '<span class="own">Your version</span><button class="btn" data-act="reset" title="Go back to the built-in algorithm">Reset</button>' : '') +
+        '<button class="btn" data-act="edit" title="Edit algorithm (E)">Edit<span class="wide-only"> algorithm</span></button></div>';
     }
     h += '</div>';
     $('panel').innerHTML = h;
@@ -438,7 +448,9 @@
     var act = b.dataset.act, c = selected();
     if (act === 'prev' || act === 'next') { step(act === 'prev' ? -1 : 1); return; }
     if (act === 'rotl' || act === 'rotr' || act === 'rot0') { rotate(act === 'rotl' ? -1 : act === 'rotr' ? 1 : 0); return; }
-    if (act === 'learning' || act === 'learned') {
+    if (act === 'new') {
+      if (saved.marks[c.set][c.id]) { delete saved.marks[c.set][c.id]; save(); renderAll(); }
+    } else if (act === 'learning' || act === 'learned') {
       // marking acts on the case being shown, so pin it first if it is only a preview
       var shown = $('panel').dataset.id;
       if (shown && shown !== c.id) ui.sel[ui.set] = shown;
@@ -466,12 +478,17 @@
       if (e.key === 'Escape') setSync(false);
       return;
     }
+    if (!$('keys').hidden) {
+      if (e.key === 'Escape' || e.key === '?') setKeys(false);
+      return;
+    }
     if (e.target.matches('input, textarea')) {
       if (e.key === 'Escape' && ui.editing) { ui.editing = false; renderPanel(); syncOffset(); }
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape' && ui.browse) { setBrowse(false); return; }
+    if (e.key === '?') { setKeys(true); return; }
     if (e.key === ' ') { setBrowse(!ui.browse); e.preventDefault(); return; }
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { step(1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { step(-1); e.preventDefault(); }
@@ -504,7 +521,7 @@
         var d = clean(raw);
         saved.algs = d.algs; saved.marks = d.marks;
         save(); SETS.forEach(rebuild); renderAll();
-        msg.textContent = 'Backup loaded.'; msg.className = 'io-msg ok';
+        msg.textContent = 'Backup loaded'; msg.className = 'io-msg ok';
       } catch (err) {
         msg.textContent = 'That file is not a CFOP Helper backup.'; msg.className = 'io-msg err';
       }
@@ -567,11 +584,19 @@
     if (!open) return;
     if (ui.browse) setBrowse(false);
     $('syncOut').value = makeCode();
-    $('syncSummary').textContent = 'Holds ' + counts(saved) + '. Copy it, then paste it on the other device.';
+    $('syncSummary').textContent = 'It holds ' + counts(saved) + '.';
     $('syncIn').value = '';
     syncMsg('syncCopyMsg', ''); syncMsg('syncLoadMsg', '');
   }
   $('syncBtn').addEventListener('click', function () { setSync(true); });
+  function setKeys(open) {
+    if (open && ui.browse) setBrowse(false);
+    $('keys').hidden = !open;
+  }
+  $('keysBtn').addEventListener('click', function () { setKeys(true); });
+  $('keys').addEventListener('click', function (e) {
+    if (e.target === $('keys') || e.target.closest('[data-close]')) setKeys(false);
+  });
   $('sync').addEventListener('click', function (e) {
     if (e.target === $('sync') || e.target.closest('[data-close]')) setSync(false);
   });
@@ -597,7 +622,7 @@
     saved.algs = d.algs; saved.marks = d.marks;
     save(); SETS.forEach(rebuild); renderAll();
     $('syncOut').value = makeCode();
-    $('syncSummary').textContent = 'Holds ' + counts(saved) + '. Copy it, then paste it on the other device.';
+    $('syncSummary').textContent = 'It holds ' + counts(saved) + '.';
     syncMsg('syncLoadMsg', 'Loaded: ' + counts(saved) + '.', 'ok');
   });
 
