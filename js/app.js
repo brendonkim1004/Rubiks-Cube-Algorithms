@@ -117,7 +117,7 @@
       var learning = all.filter(function (c) { return mark(c) === 'learning'; }).length;
       return '<button class="tab' + (s === ui.set ? ' on' : '') + '" data-set="' + s + '">' +
         '<span class="tab-name">' + C.data[s].title + '</span>' +
-        '<span class="tab-count">' + learned + '/' + all.length + ' learned' +
+        '<span class="tab-count">' + learned + '/' + all.length + '<span class="tab-word"> learned</span>' +
         (learning ? '<span class="lrn" title="' + learning + ' learning">&#9873; ' + learning + '</span>' : '') + '</span></button>';
     }).join('');
   }
@@ -409,6 +409,22 @@
       s.scrollLeft += d;
       e.preventDefault();
     }, { passive: false });
+  })();
+
+  // phones: swipe the big picture area sideways to move between cases
+  (function () {
+    var p = $('panel'), sx = 0, sy = 0, tracking = false;
+    p.addEventListener('touchstart', function (e) {
+      tracking = e.touches.length === 1 && !ui.editing && !e.target.closest('input, textarea');
+      if (tracking) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    }, { passive: true });
+    p.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    p.addEventListener('touchcancel', function () { tracking = false; }, { passive: true });
   })();
 
   $('browseBtn').addEventListener('click', function () { setBrowse(!ui.browse); });
