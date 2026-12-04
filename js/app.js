@@ -239,8 +239,8 @@
         '<button class="btn mk learning' + (m === 'learning' ? ' on' : '') + '" data-act="learning">&#9873; Learning <kbd>L</kbd></button>' +
         '<button class="btn mk learned' + (m === 'learned' ? ' on' : '') + '" data-act="learned">&#10003; Learned <kbd>K</kbd></button>' +
         '<span class="spacer"></span>' +
-        (c.custom ? '<span class="pill ghost">your algorithm</span><button class="btn" data-act="reset">Reset</button>' : '') +
-        '<button class="btn" data-act="edit">Edit algorithm</button></div>';
+        (c.custom ? '<span class="pill ghost own">your algorithm</span><button class="btn" data-act="reset">Reset</button>' : '') +
+        '<button class="btn" data-act="edit">Edit<span class="wide-only"> algorithm</span></button></div>';
     }
     h += '</div>';
     $('panel').innerHTML = h;
