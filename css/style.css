@@ -179,7 +179,29 @@ kbd {
 .panel-head { order: 1; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .panel-head h2 { margin: 0; font-size: clamp(26px, 4.4vh, 44px); line-height: 1.1; letter-spacing: -.01em; }
 .hint { order: 2; color: var(--muted); font-size: 14px; margin-top: -6px; }
-.panel-cube { order: 3; flex: none; width: min(33vh, 70vw); height: min(33vh, 70vw); }
+.cube-row { order: 3; flex: none; display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
+.spin { width: 100%; height: 100%; transition: transform .38s cubic-bezier(.3, .7, .2, 1); }
+.spin.turn { animation: turn-in .28s ease both; }
+@keyframes turn-in { from { opacity: .15; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.rotbtn {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 26px;
+  line-height: 1;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.rotbtn:hover { color: var(--text); border-color: #4a5462; background: var(--surface-2); }
+.rot-note { order: 2; display: flex; align-items: center; gap: 8px; margin-top: -6px; font-size: 14px; line-height: 1.45; color: var(--learning); }
+.rot-note .btn { padding: 0 8px; margin-left: 4px; }
+.panel[data-turned="1"] .hint { display: none; }
+.rot-note:empty { display: none; }
+.rot-note .mv { font: 700 15px var(--mono); color: var(--text); }
+.panel-cube { flex: none; width: min(33vh, 70vw); height: min(33vh, 70vw); }
 .alg, .edit { order: 4; }
 .legend, .edit-msg { order: 5; }
 .actions { order: 6; }
@@ -272,6 +294,7 @@ kbd {
 @keyframes slide-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .panel * { animation: none !important; }
+  .spin { transition: none; }
   .chip-case { transition: none; }
 }
 @media (max-height: 800px) {
@@ -322,6 +345,30 @@ kbd {
 .sheet-head strong { font-size: 17px; }
 .sheet-head .close { margin-left: auto; }
 .sheet-body { overflow-y: auto; padding: 2px 18px 20px; }
+
+/* ---------- sync code popup ---------- */
+.sync-sheet { width: min(620px, 100%); }
+.sync-body { overflow-y: auto; padding: 4px 18px 20px; }
+.sync-body h3 { margin: 16px 0 4px; font-size: 15px; }
+.sync-body p { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+.sync-body textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 13px/1.45 var(--mono);
+  word-break: break-all;
+}
+.sync-body textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sync-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.sync-msg { font-size: 13.5px; }
+.sync-msg.ok { color: var(--learned); }
+.sync-msg.err { color: var(--danger); }
 
 .group h3 {
   display: flex;

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CFOP Helper</title>
+<title>BKCube</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,6 +15,7 @@
     <span class="browse-icon" aria-hidden="true"></span>All cases <kbd>Space</kbd>
   </button>
   <span class="io">
+    <button class="btn small" id="syncBtn" title="Copy a code to move your marks and edited algorithms to another device">Sync code</button>
     <button class="btn small" id="exportBtn" title="Save your marks and edited algorithms to a file">Export</button>
     <button class="btn small" id="importBtn" title="Load a saved backup file">Import</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -25,7 +27,7 @@
 
 <main class="panel" id="panel" aria-live="polite"></main>
 
-<footer class="foot"><kbd>A</kbd> <kbd>D</kbd> or <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next &middot; <kbd>Space</kbd> all cases &middot; <kbd>L</kbd> learning &middot; <kbd>K</kbd> learned &middot; <kbd>E</kbd> edit &middot; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch set</footer>
+<footer class="foot"><kbd>A</kbd> <kbd>D</kbd> or <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next &middot; <kbd>Z</kbd> <kbd>C</kbd> turn cube &middot; <kbd>Space</kbd> all cases &middot; <kbd>L</kbd> learning &middot; <kbd>K</kbd> learned &middot; <kbd>E</kbd> edit &middot; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch set</footer>
 
 <div class="browser" id="browser" hidden>
   <div class="sheet" role="dialog" aria-label="All cases">
@@ -44,6 +46,26 @@
       <button class="btn small close" data-close>Close <kbd>Esc</kbd></button>
     </div>
     <div class="sheet-body" id="grid"></div>
+  </div>
+</div>
+
+<div class="browser" id="sync" hidden>
+  <div class="sheet sync-sheet" role="dialog" aria-label="Sync code">
+    <div class="sheet-head">
+      <strong>Sync code</strong>
+      <button class="btn small close" data-close>Close <kbd>Esc</kbd></button>
+    </div>
+    <div class="sync-body">
+      <h3>This device's code</h3>
+      <p id="syncSummary"></p>
+      <textarea id="syncOut" readonly rows="4" spellcheck="false"></textarea>
+      <div class="sync-row"><button class="btn" id="syncCopy">Copy code</button><span class="sync-msg" id="syncCopyMsg"></span></div>
+
+      <h3>Load a code from another device</h3>
+      <p>Paste it below. This replaces the marks and edited algorithms on this device.</p>
+      <textarea id="syncIn" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="BK1-..."></textarea>
+      <div class="sync-row"><button class="btn" id="syncLoad">Load code</button><span class="sync-msg" id="syncLoadMsg"></span></div>
+    </div>
   </div>
 </div>
 

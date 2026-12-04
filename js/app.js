@@ -51,6 +51,7 @@
     filter: ['all', 'learning', 'todo', 'learned'].indexOf(saved.ui.filter) !== -1 ? saved.ui.filter : 'all',
     sel: (saved.ui.sel && typeof saved.ui.sel === 'object') ? saved.ui.sel : {},
     hover: null,
+    rot: 0,          // quarter turns of the view, clockwise seen from above
     editing: false,
     editError: ''
   };
@@ -174,6 +175,33 @@
     return '<div class="alg">' + out.trim() + '</div>' + (legend ? '<div class="legend">' + legend + '</div>' : '');
   }
 
+  /* ----- turning the cube to look at a case from another side ----- */
+  function quarter() { return ((ui.rot % 4) + 4) % 4; }
+  function cubeHtml(c) {
+    if (c.set !== 'f2l') return svg(c); // the top-down picture is simply spun with CSS
+    var s = c.state, y = C.cube.parse('y');
+    for (var i = 0; i < quarter(); i++) s = C.cube.apply(s, y);
+    return C.render.draw('f2l', s);
+  }
+  function rotNoteHtml() {
+    var k = quarter();
+    if (!k) return '';
+    return 'Turned view &middot; do <b class="mv">' + ['', "y'", 'y2', 'y'][k] + '</b> first, then the algorithm' +
+      '<button class="btn small" data-act="rot0">Reset view</button>';
+  }
+  function rotate(delta) {
+    ui.rot = delta === 0 ? Math.round(ui.rot / 4) * 4 : ui.rot + delta;
+    var c = find(ui.set, $('panel').dataset.id), spin = $('panel').querySelector('.spin');
+    if (!c || !spin) return;
+    if (c.set === 'f2l') {
+      spin.innerHTML = cubeHtml(c);
+      spin.classList.remove('turn'); void spin.offsetWidth; spin.classList.add('turn');
+    } else spin.style.transform = 'rotate(' + ui.rot * 90 + 'deg)';
+    var note = $('rotNote');
+    if (note) note.innerHTML = rotNoteHtml();
+    $('panel').dataset.turned = quarter() ? '1' : '';
+  }
+
   function renderPanel() {
     var pinned = selected();
     var c = (!ui.editing && ui.hover && find(ui.set, ui.hover)) || pinned;
@@ -190,11 +218,16 @@
         '<span class="nav-nm">' + (to ? esc(shortName(to)) : '') + '</span></button>';
     }
     var h = navBtn('prev', prevC, '&#8249;', 'A or left arrow') + navBtn('next', nextC, '&#8250;', 'D or right arrow') +
-      '<div class="panel-cube">' + svg(c) + '</div><div class="panel-info">';
+      '<div class="cube-row">' +
+      '<button class="rotbtn" data-act="rotl" title="Turn the cube to the left (Z)" aria-label="Turn cube left">&#8634;</button>' +
+      '<div class="panel-cube"><div class="spin" style="transform:rotate(' + (c.set === 'f2l' ? 0 : ui.rot * 90) + 'deg)">' + cubeHtml(c) + '</div></div>' +
+      '<button class="rotbtn" data-act="rotr" title="Turn the cube to the right (C)" aria-label="Turn cube right">&#8635;</button>' +
+      '</div><div class="panel-info">';
     h += '<div class="panel-head"><h2>' + esc(c.name) + '</h2>' +
       (groupTitle(c) ? '<span class="pill">' + esc(groupTitle(c)) + '</span>' : '') +
       (pos !== -1 ? '<span class="pill ghost">' + (pos + 1) + ' of ' + vis.length + '</span>' : '') + '</div>';
     if (c.hint) h += '<div class="hint">' + esc(c.hint) + '</div>';
+    h += '<div class="rot-note" id="rotNote">' + rotNoteHtml() + '</div>';
     if (ui.editing) {
       h += '<form class="edit" id="editForm"><input id="editInput" type="text" spellcheck="false" autocomplete="off" value="' + esc(c.custom ? c.alg : C.triggers.toText(c.alg)) + '">' +
         '<button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="cancel">Cancel</button></form>' +
@@ -212,6 +245,7 @@
     h += '</div>';
     $('panel').innerHTML = h;
     $('panel').dataset.id = c.id;
+    $('panel').dataset.turned = quarter() ? '1' : '';
     if (ui.editing) { var inp = $('editInput'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   }
 
@@ -273,6 +307,7 @@
   // opts.dir: +1 / -1 forces the slide direction (used when stepping wraps round)
   function select(id, opts) {
     var before = selected(), ids = visible().map(function (c) { return c.id; });
+    if (!before || before.id !== String(id)) ui.rot = 0;
     ui.sel[ui.set] = String(id);
     ui.hover = null; ui.editing = false; ui.editError = '';
     persistUi();
@@ -288,7 +323,7 @@
 
   function setSet(s) {
     if (SETS.indexOf(s) === -1) return;
-    ui.set = s; ui.hover = null; ui.editing = false;
+    ui.set = s; ui.hover = null; ui.editing = false; ui.rot = 0;
     persistUi(); renderAll();
     select(selected().id);
   }
@@ -386,6 +421,7 @@
     if (!b) return;
     var act = b.dataset.act, c = selected();
     if (act === 'prev' || act === 'next') { step(act === 'prev' ? -1 : 1); return; }
+    if (act === 'rotl' || act === 'rotr' || act === 'rot0') { rotate(act === 'rotl' ? -1 : act === 'rotr' ? 1 : 0); return; }
     if (act === 'learning' || act === 'learned') {
       // marking acts on the case being shown, so pin it first if it is only a preview
       var shown = $('panel').dataset.id;
@@ -410,6 +446,10 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (!$('sync').hidden) {
+      if (e.key === 'Escape') setSync(false);
+      return;
+    }
     if (e.target.matches('input, textarea')) {
       if (e.key === 'Escape' && ui.editing) { ui.editing = false; renderPanel(); syncOffset(); }
       return;
@@ -419,6 +459,8 @@
     if (e.key === ' ') { setBrowse(!ui.browse); e.preventDefault(); return; }
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { step(1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { step(-1); e.preventDefault(); }
+    else if (e.key === 'z' || e.key === 'Z') rotate(-1);
+    else if (e.key === 'c' || e.key === 'C') rotate(1);
     else if (e.key === 'l' || e.key === 'L') toggleMark('learning');
     else if (e.key === 'k' || e.key === 'K') toggleMark('learned');
     else if (e.key === '1' || e.key === '2' || e.key === '3') setSet(SETS[+e.key - 1]);
@@ -454,6 +496,93 @@
     };
     reader.readAsText(file);
     this.value = '';
+  });
+
+  /* ---------- sync code: the whole setup as one line of text to copy between devices ---------- */
+
+  var CODE_PREFIX = 'BK1-';
+  function counts(d) {
+    var n = { learned: 0, learning: 0, algs: 0 };
+    SETS.forEach(function (s) {
+      Object.keys(d.marks[s]).forEach(function (id) { n[d.marks[s][id]]++; });
+      n.algs += Object.keys(d.algs[s]).length;
+    });
+    return n.learned + ' learned, ' + n.learning + ' learning, ' + n.algs + ' edited algorithm' + (n.algs === 1 ? '' : 's');
+  }
+  function makeCode() {
+    var o = { a: {}, m: {} };
+    SETS.forEach(function (s) {
+      if (Object.keys(saved.algs[s]).length) o.a[s] = saved.algs[s];
+      var ids = { learned: [], learning: [] };
+      Object.keys(saved.marks[s]).forEach(function (id) { ids[saved.marks[s][id]].push(id); });
+      if (ids.learned.length || ids.learning.length) o.m[s] = [ids.learned.join(','), ids.learning.join(',')];
+    });
+    var bytes = unescape(encodeURIComponent(JSON.stringify(o)));
+    return CODE_PREFIX + btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  // -> cleaned data, or throws
+  function readCode(text) {
+    text = String(text).trim();
+    if (text.charAt(0) === '{') {            // a pasted backup file also works
+      var file = JSON.parse(text);
+      if (!file || file.app !== 'cfop-helper') throw new Error('not a backup');
+      return clean(file);
+    }
+    text = text.replace(/\s+/g, '');
+    if (text.indexOf(CODE_PREFIX) !== 0) throw new Error('not a code');
+    var b64 = text.slice(CODE_PREFIX.length).replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var o = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if (!o || typeof o !== 'object') throw new Error('not a code');
+    var raw = { algs: {}, marks: {} };
+    SETS.forEach(function (s) {
+      raw.algs[s] = (o.a && o.a[s]) || {};
+      raw.marks[s] = {};
+      var m = (o.m && o.m[s]) || [];
+      ['learned', 'learning'].forEach(function (state, i) {
+        String(m[i] || '').split(',').forEach(function (id) { if (id) raw.marks[s][id] = state; });
+      });
+    });
+    return clean(raw);
+  }
+  function syncMsg(id, text, cls) { var el = $(id); el.textContent = text; el.className = 'sync-msg ' + (cls || ''); }
+  function setSync(open) {
+    $('sync').hidden = !open;
+    if (!open) return;
+    if (ui.browse) setBrowse(false);
+    $('syncOut').value = makeCode();
+    $('syncSummary').textContent = 'Holds ' + counts(saved) + '. Copy it, then paste it on the other device.';
+    $('syncIn').value = '';
+    syncMsg('syncCopyMsg', ''); syncMsg('syncLoadMsg', '');
+  }
+  $('syncBtn').addEventListener('click', function () { setSync(true); });
+  $('sync').addEventListener('click', function (e) {
+    if (e.target === $('sync') || e.target.closest('[data-close]')) setSync(false);
+  });
+  $('syncOut').addEventListener('focus', function () { this.select(); });
+  $('syncCopy').addEventListener('click', function () {
+    var out = $('syncOut');
+    function done() { syncMsg('syncCopyMsg', 'Copied.', 'ok'); }
+    function fallback() {
+      out.focus(); out.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ }
+      if (ok) done(); else syncMsg('syncCopyMsg', 'Could not copy automatically. The code is selected: copy it yourself.', 'err');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, fallback);
+    else fallback();
+  });
+  $('syncLoad').addEventListener('click', function () {
+    var text = $('syncIn').value;
+    if (!text.trim()) { syncMsg('syncLoadMsg', 'Paste a code first.', 'err'); return; }
+    var d;
+    try { d = readCode(text); }
+    catch (err) { syncMsg('syncLoadMsg', 'That is not a valid code. Check that all of it was copied.', 'err'); return; }
+    saved.algs = d.algs; saved.marks = d.marks;
+    save(); SETS.forEach(rebuild); renderAll();
+    $('syncOut').value = makeCode();
+    $('syncSummary').textContent = 'Holds ' + counts(saved) + '. Copy it, then paste it on the other device.';
+    syncMsg('syncLoadMsg', 'Loaded: ' + counts(saved) + '.', 'ok');
   });
 
   window.addEventListener('hashchange', function () { if (fromHash()) { renderAll(); markSelection(); } });
