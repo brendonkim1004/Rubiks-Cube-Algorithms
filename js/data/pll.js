@@ -18,7 +18,7 @@
     ['Na', "(R U R' U) (R U R' F') (R U R' U') R' F R2 U' R' U2 (R U' R')"],
     ['Nb', "(R' U R U' R') (F' U' F) (R U R') (F R' F') (R U' R)"],
     ['Ra', "(R U' R' U') (R U R D) (R' U' R D') (R' U2 R')"],
-    ['Rb', "(R' U2) (R U2) (R' F R) (U R' U' R') F' R2"],
+    ['Rb', "R2 F R (U R U' R') F' R U2 (R' U2 R)"],
     ['T', "(R U R' U') (R' F R2) (U' R' U') (R U R' F')"],
     ['Ua', "(M2 U M) U2 (M' U M2)"],
     ['Ub', "(M2 U' M) U2 (M' U' M2)"],
